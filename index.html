@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plataforma de Control de Microservicios</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header / Navbar -->
+    <header class="glass-header">
+      <div class="logo-container">
+        <div class="logo-pulse"></div>
+        <h1>Microservices<span>Core</span></h1>
+      </div>
+      <nav class="nav-tabs" id="nav-tabs">
+        <button class="nav-btn active" data-tab="productos-tab" id="btn-productos-tab">Productos</button>
+        <button class="nav-btn" data-tab="ordenes-tab" id="btn-ordenes-tab">Órdenes</button>
+        <button class="nav-btn" data-tab="envios-tab" id="btn-envios-tab">Envíos (Postgres)</button>
+        <button class="nav-btn" data-tab="simulacion-tab" id="btn-simulacion-tab">Simulador Kafka</button>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Dashboard Stats Overview -->
+      <div class="dashboard-overview">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <span class="stat-label">Productos</span>
+            <span class="stat-value" id="stat-total-products">0</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🛒</div>
+          <div class="stat-info">
+            <span class="stat-label">Órdenes</span>
+            <span class="stat-value" id="stat-total-orders">0</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🚚</div>
+          <div class="stat-info">
+            <span class="stat-label">Envíos (Postgres)</span>
+            <span class="stat-value" id="stat-total-envios">0</span>
+          </div>
+        </div>
+        <div class="stat-card stat-card-danger">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-info">
+            <span class="stat-label">Fallos Simulación</span>
+            <span class="stat-value" id="stat-total-retries">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Productos -->
+      <section id="productos-tab" class="tab-content active">
+        <div class="page-header">
+          <h2>Gestión de Productos</h2>
+          <button class="btn btn-primary" id="btn-open-create-product">Crear Producto</button>
+        </div>
+        
+        <div class="card glass-card">
+          <div class="table-container">
+            <table class="data-table" id="table-productos">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Stock</th>
+                  <th>Precio</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-productos">
+                <!-- Se llena con JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Órdenes -->
+      <section id="ordenes-tab" class="tab-content">
+        <div class="page-header">
+          <h2>Gestión de Órdenes</h2>
+          <button class="btn btn-primary" id="btn-open-create-order">Crear Orden</button>
+        </div>
+
+        <div class="card glass-card">
+          <div class="table-container">
+            <table class="data-table" id="table-ordenes">
+              <thead>
+                <tr>
+                  <th>ID Orden</th>
+                  <th>Cliente</th>
+                  <th>Productos</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ordenes">
+                <!-- Se llena con JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Envíos -->
+      <section id="envios-tab" class="tab-content">
+        <div class="page-header">
+          <h2>Despacho de Envíos <span class="badge badge-pg">PostgreSQL</span></h2>
+          <button class="btn btn-secondary" id="btn-refresh-envios">Actualizar</button>
+        </div>
+
+        <div class="card glass-card">
+          <div class="table-container">
+            <table class="data-table" id="table-envios">
+              <thead>
+                <tr>
+                  <th>ID Envío</th>
+                  <th>ID Orden</th>
+                  <th>Estado Envío</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-envios">
+                <!-- Se llena con JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Simulaciones -->
+      <section id="simulacion-tab" class="tab-content">
+        <div class="page-header">
+          <h2>Simulador de Reintentos de Cola Kafka</h2>
+        </div>
+
+        <div class="grid-col-3">
+          <!-- Card: Fallo Producto -->
+          <div class="card glass-card simulation-card">
+            <h3>Fallo de Producto</h3>
+            <p class="card-desc">Simula el reintento de creación/actualización de un producto enviándolo a `product_retry_jobs`.</p>
+            <form id="form-sim-product" class="form-compact">
+              <div class="form-group">
+                <label for="sim-prod-id">ID Producto</label>
+                <input type="text" id="sim-prod-id" placeholder="Ex: PROD-01" required>
+              </div>
+              <div class="form-group">
+                <label for="sim-prod-name">Nombre</label>
+                <input type="text" id="sim-prod-name" placeholder="Ex: Laptop Asus" required>
+              </div>
+              <div class="form-group">
+                <label for="sim-prod-error">Mensaje de Error</label>
+                <input type="text" id="sim-prod-error" value="Simulating network timeout" required>
+              </div>
+              <button type="submit" class="btn btn-danger btn-block">Inyectar en Kafka</button>
+            </form>
+          </div>
+
+          <!-- Card: Fallo Pago -->
+          <div class="card glass-card simulation-card">
+            <h3>Fallo de Pago</h3>
+            <p class="card-desc">Simula el reintento de un procesamiento de pago enviándolo a `payments_retry_jobs`.</p>
+            <form id="form-sim-payment" class="form-compact">
+              <div class="form-group">
+                <label for="sim-pay-order">ID Orden</label>
+                <input type="text" id="sim-pay-order" placeholder="Ex: ORD-100" required>
+              </div>
+              <div class="form-group">
+                <label for="sim-pay-amount">Monto ($)</label>
+                <input type="number" id="sim-pay-amount" step="0.01" value="150.00" required>
+              </div>
+              <div class="form-group">
+                <label for="sim-pay-error">Mensaje de Error</label>
+                <input type="text" id="sim-pay-error" value="Payment Gateway connection reset" required>
+              </div>
+              <button type="submit" class="btn btn-danger btn-block">Inyectar en Kafka</button>
+            </form>
+          </div>
+
+          <!-- Card: Fallo Orden -->
+          <div class="card glass-card simulation-card">
+            <h3>Fallo de Orden</h3>
+            <p class="card-desc">Simula el reintento de validación/creación de una orden enviándolo a `order_retry_jobs`.</p>
+            <form id="form-sim-order" class="form-compact">
+              <div class="form-group">
+                <label for="sim-ord-user">ID Usuario</label>
+                <input type="text" id="sim-ord-user" placeholder="Ex: USER-77" required>
+              </div>
+              <div class="form-group">
+                <label for="sim-ord-products">IDs Productos (separados por coma)</label>
+                <input type="text" id="sim-ord-products" placeholder="Ex: prod1, prod2" required>
+              </div>
+              <div class="form-group">
+                <label for="sim-ord-error">Mensaje de Error</label>
+                <input type="text" id="sim-ord-error" value="MongoDB write timeout exception" required>
+              </div>
+              <button type="submit" class="btn btn-danger btn-block">Inyectar en Kafka</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal: Crear Producto -->
+    <div id="modal-product" class="modal">
+      <div class="modal-content glass-card animate-zoom">
+        <div class="modal-header">
+          <h3>Nuevo Producto</h3>
+          <span class="close-modal" id="close-modal-product">&times;</span>
+        </div>
+        <form id="form-create-product">
+          <div class="form-group">
+            <label for="prod-name">Nombre *</label>
+            <input type="text" id="prod-name" placeholder="Ingrese nombre del producto" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-description">Descripción</label>
+            <textarea id="prod-description" rows="2" placeholder="Ingrese descripción"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="prod-price">Precio ($) *</label>
+              <input type="number" id="prod-price" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="form-group col-6">
+              <label for="prod-stock">Stock Inicial *</label>
+              <input type="number" id="prod-stock" placeholder="Ej. 10" min="1" required>
+              <small class="error-msg" id="err-prod-stock" style="display:none; color: #ff6b6b; font-size: 11px; margin-top: 4px;">El stock debe ser mayor a cero.</small>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="prod-category">Categoría</label>
+              <input type="text" id="prod-category" placeholder="Ej. Tecnología">
+            </div>
+            <div class="form-group col-6">
+              <label for="prod-brand">Marca</label>
+              <input type="text" id="prod-brand" placeholder="Ej. Asus">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-product">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Crear Producto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Crear Orden -->
+    <div id="modal-order" class="modal">
+      <div class="modal-content glass-card animate-zoom">
+        <div class="modal-header">
+          <h3>Nueva Orden</h3>
+          <span class="close-modal" id="close-modal-order">&times;</span>
+        </div>
+        <form id="form-create-order">
+          <div class="form-group">
+            <label for="ord-user">ID de Usuario (Cliente) *</label>
+            <input type="text" id="ord-user" placeholder="Ej: USUARIO-12" required>
+          </div>
+          
+          <div class="order-builder-container">
+            <h4>Agregar Productos a la Orden</h4>
+            <div class="order-builder-row">
+              <div class="form-group select-group">
+                <label for="ord-select-product">Seleccionar Producto</label>
+                <select id="ord-select-product">
+                  <!-- Se llena con los productos disponibles -->
+                </select>
+              </div>
+              <div class="form-group qty-group">
+                <label for="ord-qty-product">Cantidad</label>
+                <input type="number" id="ord-qty-product" value="1" min="1">
+                <small class="error-msg" id="err-ord-qty" style="display:none; color: #ff6b6b; font-size: 11px; margin-top: 4px;">La cantidad debe ser mayor a cero.</small>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-add-product-to-order" style="padding: 10px 18px; font-weight: 700; font-size: 18px; margin-top: 24px;">+</button>
+            </div>
+            
+            <div class="order-items-list-container">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Precio Unit.</th>
+                    <th>Cant.</th>
+                    <th>Subtotal</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-order-items">
+                  <!-- Se llena dinámicamente -->
+                </tbody>
+              </table>
+              <div class="no-items-placeholder" id="no-items-text">
+                No has agregado productos a la orden.
+              </div>
+            </div>
+          </div>
+
+          <div class="order-summary-row">
+            <span>Total Orden:</span>
+            <span class="order-total-price" id="order-total-price">$0.00</span>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-order">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-order" disabled>Crear Orden</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Pagos y Detalle -->
+    <div id="modal-payment" class="modal">
+      <div class="modal-content glass-card animate-zoom">
+        <div class="modal-header">
+          <h3>Detalle de Pagos - Orden #<span id="pay-modal-order-id">ID</span></h3>
+          <span class="close-modal" id="close-modal-payment">&times;</span>
+        </div>
+        <div class="modal-body">
+          <div class="order-info-section">
+            <div class="info-tile">
+              <span class="tile-label">Monto Total de Orden:</span>
+              <span class="tile-value" id="pay-modal-order-total">$0.00</span>
+            </div>
+            <div class="info-tile">
+              <span class="tile-label">Restante Faltante:</span>
+              <span class="tile-value highlight-orange" id="pay-modal-order-remaining">$0.00</span>
+            </div>
+          </div>
+
+          <!-- Barra de progreso de pago -->
+          <div class="payment-progress-container">
+            <div class="payment-progress-header">
+              <span>Progreso de Pago</span>
+              <span id="payment-progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="payment-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="payment-history-section">
+            <h4>Historial de Pagos</h4>
+            <div class="table-container-compact">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th>ID Pago</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Resta Faltante</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-payment-history">
+                  <!-- Se llena con JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="payment-action-section" id="payment-action-section">
+            <h4 id="payment-action-title">Registrar Nuevo Pago</h4>
+            <form id="form-register-payment">
+              <div class="form-row align-end">
+                <div class="form-group col-8">
+                  <label for="pay-amount">Monto a Pagar ($) *</label>
+                  <input type="number" id="pay-amount" step="0.01" min="0.01" placeholder="Ingrese monto" required>
+                </div>
+                <div class="form-group col-4">
+                  <button type="submit" class="btn btn-primary btn-block" id="btn-submit-payment">Pagar</button>
+                </div>
+              </div>
+            </form>
+            <div id="payment-paid-success" style="display:none; text-align:center; padding:16px; background:rgba(22, 199, 154, 0.15); border: 1px solid var(--success); border-radius: var(--border-radius-md); color: var(--success); font-weight:700; margin-top:10px; font-family: var(--font-family);">🎉 ¡Esta orden está completamente pagada y despachada!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
