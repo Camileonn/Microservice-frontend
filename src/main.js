@@ -230,6 +230,7 @@ async function handleCreateProduct(e) {
   const stockInput = document.getElementById('prod-stock');
 
   const name = nameInput.value.trim();
+  const description = document.getElementById('prod-description').value.trim();
   const price = parseFloat(priceInput.value);
   const stock = parseInt(stockInput.value);
   const category = document.getElementById('prod-category').value;
